@@ -1,0 +1,11 @@
+node_modules
+.runtime
+.npm-cache
+.next
+.git
+.env*
+data
+tmp
+output
+test-results
+playwright-report

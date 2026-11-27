@@ -1,0 +1,1027 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Orion LMS",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:43880/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "orion_access"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "summary": "Sign in",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "learner@orion.test",
+                "password": "{{demoPassword}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "summary": "Rotate session",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Revoke session",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        },
+        "security": []
+      }
+    },
+    "/me": {
+      "get": {
+        "summary": "Current account",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/courses": {
+      "get": {
+        "summary": "List courses",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/courses/{course}": {
+      "get": {
+        "summary": "Course detail and progress",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/courses/{course}/enroll": {
+      "post": {
+        "summary": "Enroll",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/courses/{course}/lessons/{lesson}/complete": {
+      "post": {
+        "summary": "Complete unlocked lesson",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/courses/{course}/attempts": {
+      "post": {
+        "summary": "Submit idempotent quiz attempt",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "assessmentId": "{{assessment}}",
+                "answer": 0,
+                "requestKey": "{{$guid}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/courses/{course}/assignments/{assignment}/submit": {
+      "post": {
+        "summary": "Submit assignment",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assignment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "response": "Review the lesson."
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/courses/{course}/certificate": {
+      "post": {
+        "summary": "Issue certificate",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses": {
+      "post": {
+        "summary": "Create draft",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Learning workflow",
+                "summary": "Review and publish a lesson."
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}": {
+      "get": {
+        "summary": "Read course builder",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}/topics": {
+      "post": {
+        "summary": "Add topic",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Intro",
+                "position": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}/lessons": {
+      "post": {
+        "summary": "Add lesson",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "topicId": "{{topic}}",
+                "title": "Basics",
+                "body": "Welcome.",
+                "position": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}/assessments": {
+      "post": {
+        "summary": "Create assessment version",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "question": "Which answer is correct?",
+                "options": [
+                  "A",
+                  "B"
+                ],
+                "correctIndex": 0,
+                "attemptLimit": 2
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}/assignments": {
+      "post": {
+        "summary": "Add assignment",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "title": "Practice",
+                "prompt": "Write a checklist."
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}/publish": {
+      "post": {
+        "summary": "Publish",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}/reviewers": {
+      "post": {
+        "summary": "Assign reviewer",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "assessor@orion.test"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}/submissions": {
+      "get": {
+        "summary": "List submissions",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}/submissions/{submission}/grade": {
+      "post": {
+        "summary": "Grade submission",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "submission",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "rubric": [
+                  {
+                    "criterion": "Coverage",
+                    "awarded": 8,
+                    "maximum": 10
+                  }
+                ],
+                "feedback": "Good coverage."
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "summary": "List notifications",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/notifications/{id}/read": {
+      "post": {
+        "summary": "Read notification",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/files": {
+      "post": {
+        "summary": "Upload attachment",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "notes.txt",
+                "contents": "SGVsbG8="
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/files/{id}": {
+      "get": {
+        "summary": "Download attachment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/sandbox/payments": {
+      "post": {
+        "summary": "Record test payment",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "eventId": "{{$guid}}",
+                "courseId": "{{course}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/admin/report": {
+      "get": {
+        "summary": "Cohort analytics",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Success or a JSON error with request ID."
+          }
+        }
+      }
+    },
+    "/courses/{course}/lessons/{lesson}/video": {
+      "get": {
+        "summary": "Stream authorized sample lesson",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized download",
+            "content": {
+              "video/webm": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Enrollment or lesson access required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        }
+      }
+    },
+    "/courses/{course}/assignments/{assignment}/calendar": {
+      "get": {
+        "summary": "Download assignment deadline",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assignment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized download",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Enrollment or lesson access required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        }
+      }
+    },
+    "/staff/courses/{course}/topics/{topic}/import": {
+      "post": {
+        "summary": "Import lessons into a draft topic",
+        "parameters": [
+          {
+            "name": "course",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "csvText"
+                ],
+                "properties": {
+                  "csvText": {
+                    "type": "string",
+                    "maxLength": 100000
+                  }
+                }
+              },
+              "example": {
+                "csvText": "title,body\nReview,Verify the lesson."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Authorization required"
+          },
+          "409": {
+            "description": "Conflicting state"
+          },
+          "503": {
+            "description": "Processing service unavailable"
+          }
+        }
+      }
+    },
+    "/sandbox/payments/webhook": {
+      "post": {
+        "summary": "Receive a signed sandbox payment event",
+        "parameters": [
+          {
+            "name": "X-Orion-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Epoch seconds, a dot, and a hex HMAC-SHA256 signature over the timestamp, dot, and exact request body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "eventId",
+                  "courseId",
+                  "accountId",
+                  "amount"
+                ],
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "courseId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Missing, invalid, or expired signature"
+          },
+          "403": {
+            "description": "Authorization required"
+          },
+          "409": {
+            "description": "Conflicting state"
+          },
+          "503": {
+            "description": "Processing service unavailable"
+          }
+        },
+        "security": []
+      }
+    }
+  }
+}

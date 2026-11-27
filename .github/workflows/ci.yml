@@ -1,0 +1,60 @@
+name: Orion checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: orion
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_DB: orion
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U orion" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://orion:ci-test-password@127.0.0.1:5432/orion
+      JWT_SECRET: ci-test-jwt-secret-never-for-deployment
+      SERVICE_KEY: ci-test-internal-key
+      DEMO_PASSWORD: ci-test-demo-password
+      ANALYTICS_URL: http://127.0.0.1:43882
+      ORION_API_URL: http://127.0.0.1:43881
+      API_PORT: 43881
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: python/requirements.txt
+      - run: npm ci
+      - run: pip install -r python/requirements.txt
+      - run: python -m pytest -q python
+      - run: npm run typecheck
+      - run: npm run build
+      - run: |
+          node db/migrate.mjs
+          node db/seed.mjs
+          uvicorn main:app --app-dir python --port 43882 > /tmp/orion-processing.log 2>&1 &
+          curl --retry 10 --retry-connrefused --fail http://127.0.0.1:43882/health
+          node --test test/api.test.mjs
+          node api/server.mjs > /tmp/orion-api.log 2>&1 &
+          cp -r .next/static .next/standalone/.next/static
+          PORT=43880 HOSTNAME=127.0.0.1 node .next/standalone/server.js > /tmp/orion-web.log 2>&1 &
+          curl --retry 10 --retry-connrefused --fail http://127.0.0.1:43880/
+          npm exec playwright install -- --with-deps chromium
+          npm run test:e2e
+      - run: npm audit --audit-level=high --omit=dev
+      - run: docker build --target api -t orion-api:ci .
+      - run: docker build --target web -t orion-web:ci .
+      - run: docker build -t orion-processing:ci python

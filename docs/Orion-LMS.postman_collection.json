@@ -1,0 +1,456 @@
+{
+  "info": {
+    "name": "Orion LMS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:43880/api/v1"
+    },
+    {
+      "key": "course",
+      "value": "7d1fe205-15a2-4ecf-87ab-667ef3d990ac"
+    },
+    {
+      "key": "demoPassword",
+      "value": ""
+    },
+    {
+      "key": "topic",
+      "value": ""
+    },
+    {
+      "key": "assessment",
+      "value": ""
+    },
+    {
+      "key": "lesson",
+      "value": ""
+    },
+    {
+      "key": "assignment",
+      "value": ""
+    },
+    {
+      "key": "submission",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"learner@orion.test\",\n  \"password\": \"{{demoPassword}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Rotate session",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/refresh",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Revoke session",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Current account",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/me"
+      }
+    },
+    {
+      "name": "List courses",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/courses"
+      }
+    },
+    {
+      "name": "Course detail and progress",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/courses/{{course}}"
+      }
+    },
+    {
+      "name": "Enroll",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/courses/{{course}}/enroll",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Complete unlocked lesson",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/courses/{{course}}/lessons/{{lesson}}/complete",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Submit idempotent quiz attempt",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/courses/{{course}}/attempts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assessmentId\": \"{{assessment}}\",\n  \"answer\": 0,\n  \"requestKey\": \"{{$guid}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Submit assignment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/courses/{{course}}/assignments/{{assignment}}/submit",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"response\": \"Review the lesson.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Issue certificate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/courses/{{course}}/certificate",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Create draft",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff/courses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Learning workflow\",\n  \"summary\": \"Review and publish a lesson.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Read course builder",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/staff/courses/{{course}}"
+      }
+    },
+    {
+      "name": "Add topic",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff/courses/{{course}}/topics",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Intro\",\n  \"position\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Add lesson",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff/courses/{{course}}/lessons",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"topicId\": \"{{topic}}\",\n  \"title\": \"Basics\",\n  \"body\": \"Welcome.\",\n  \"position\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Create assessment version",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff/courses/{{course}}/assessments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Which answer is correct?\",\n  \"options\": [\n    \"A\",\n    \"B\"\n  ],\n  \"correctIndex\": 0,\n  \"attemptLimit\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "Add assignment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff/courses/{{course}}/assignments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Practice\",\n  \"prompt\": \"Write a checklist.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Publish",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff/courses/{{course}}/publish",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Assign reviewer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff/courses/{{course}}/reviewers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"assessor@orion.test\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List submissions",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/staff/courses/{{course}}/submissions"
+      }
+    },
+    {
+      "name": "Grade submission",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff/courses/{{course}}/submissions/{{submission}}/grade",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rubric\": [\n    {\n      \"criterion\": \"Coverage\",\n      \"awarded\": 8,\n      \"maximum\": 10\n    }\n  ],\n  \"feedback\": \"Good coverage.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List notifications",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/notifications"
+      }
+    },
+    {
+      "name": "Read notification",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/notifications/{{id}}/read",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Upload attachment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/files",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"notes.txt\",\n  \"contents\": \"SGVsbG8=\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Download attachment",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/files/{{id}}"
+      }
+    },
+    {
+      "name": "Record test payment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/sandbox/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{$guid}}\",\n  \"courseId\": \"{{course}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Cohort analytics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/report"
+      }
+    },
+    {
+      "name": "Stream authorized sample lesson",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/courses/{{course}}/lessons/{{lesson}}/video"
+      }
+    },
+    {
+      "name": "Download assignment deadline",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/courses/{{course}}/assignments/{{assignment}}/calendar"
+      }
+    },
+    {
+      "name": "Import lessons into a draft topic",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff/courses/{{course}}/topics/{{topic}}/import",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"csvText\": \"title,body\\nReview,Verify the lesson.\"\n}"
+        }
+      }
+    }
+  ]
+}

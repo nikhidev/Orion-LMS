@@ -1,0 +1,18 @@
+services:
+  edge:
+    image: caddy:2
+    depends_on:
+      web:
+        condition: service_started
+    environment:
+      ORION_DOMAIN: ${ORION_DOMAIN:?Set ORION_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  caddy-data:
+  caddy-config:

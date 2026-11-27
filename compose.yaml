@@ -1,0 +1,86 @@
+x-api-environment: &api-environment
+  DATABASE_URL: postgresql://orion:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/orion
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+  SERVICE_KEY: ${SERVICE_KEY:?Set SERVICE_KEY}
+  DEMO_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD}
+  ANALYTICS_URL: http://processing:8000
+  REDIS_HOST: redis
+  MAIL_SANDBOX_URL: ${MAIL_SANDBOX_URL:-}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  ENABLE_SANDBOX_PAYMENT: ${ENABLE_SANDBOX_PAYMENT:-false}
+  SANDBOX_WEBHOOK_SECRET: ${SANDBOX_WEBHOOK_SECRET:-}
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: orion
+      POSTGRES_DB: orion
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD","pg_isready","-U","orion","-d","orion"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--appendonly","yes"]
+    volumes:
+      - redis:/data
+  processing:
+    build: ./python
+    environment:
+      SERVICE_KEY: ${SERVICE_KEY:?Set SERVICE_KEY}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  migrate:
+    build:
+      context: .
+      target: api
+    command: ["node","db/migrate.mjs"]
+    environment: *api-environment
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build:
+      context: .
+      target: api
+    environment: *api-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      processing:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://localhost:4000/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  worker:
+    build:
+      context: .
+      target: api
+    environment: *api-environment
+    command: ["node","api/worker.mjs"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-43880}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  postgres:
+  redis:

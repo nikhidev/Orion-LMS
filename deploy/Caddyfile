@@ -1,0 +1,7 @@
+{$ORION_DOMAIN} {
+  encode zstd gzip
+  header Strict-Transport-Security "max-age=31536000"
+  @health path /edge-health
+  respond @health "OK" 200
+  reverse_proxy web:3000
+}
