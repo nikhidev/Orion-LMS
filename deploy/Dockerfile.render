@@ -3,7 +3,6 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY app ./app
-COPY public ./public
 COPY tsconfig.json next.config.mjs postcss.config.mjs ./
 ENV ORION_API_URL=http://127.0.0.1:4000 NEXT_TELEMETRY_DISABLED=1
 RUN npm run build && npm prune --omit=dev
@@ -18,7 +17,6 @@ COPY python/main.py ./python/
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.next/standalone ./web/
 COPY --from=build /app/.next/static ./web/.next/static/
-COPY --from=build /app/public ./web/public/
 COPY package.json ./
 COPY api ./api
 COPY db ./db
