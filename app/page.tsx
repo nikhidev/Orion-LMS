@@ -57,6 +57,12 @@ function Portal() {
   const [selected,setSelected] = useState<string|null>(null);
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
+  const [creating,setCreating] = useState(false);
+  const registration = useQuery({queryKey:["registration"],queryFn:async()=>{
+    const response=await fetch("/api/v1/auth/config");
+    if(!response.ok) return false;
+    return (await response.json()).registrationEnabled===true;
+  }});
   const session = useQuery({queryKey:["me"],queryFn:()=>request<Account>("/me"),retry:false});
   const account = session.data;
   const courses = useQuery({queryKey:["courses"],queryFn:()=>request<Course[]>("/courses"),enabled:!!account});
@@ -80,7 +86,7 @@ function Portal() {
   function login(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    void action("/auth/login",{email:text(data,"email"),password:text(data,"password")},"Signed in.");
+    void action(creating?"/auth/register":"/auth/login",{email:text(data,"email"),password:text(data,"password")},creating?"Account created.":"Signed in.");
   }
   const current = details.data;
   const staff = !!account && ["admin","author","instructor"].includes(account.role);
@@ -91,9 +97,11 @@ function Portal() {
       {message && <p role="status" className="status">{message}</p>}
       {session.isPending ? <p>Loading session…</p> : !account ? <>
         <div className="hero"><h1>Orion learning portal</h1><p>Sign in to learn, author courses, or review assignments.</p></div>
-        <div className="login"><Panel title="Sign in"><form onSubmit={login}>
+        <div className="login"><Panel title={creating?"Create a learner account":"Sign in"}><form key={String(creating)} onSubmit={login}>
           <Field name="email" label="Email address" type="email"/><Field name="password" label="Password" type="password"/>
-          <button disabled={busy}>Sign in</button>
+          {creating&&<p>Use a password with at least 12 characters.</p>}
+          <button disabled={busy}>{creating?"Create account":"Sign in"}</button>
+          {registration.data&&<button type="button" className="secondary" disabled={busy} onClick={()=>{setCreating(!creating);setMessage("");}}>{creating?"Back to sign in":"Create an account"}</button>}
         </form></Panel></div>
       </> : <>
         <div className="hero"><h1>{current?.course.title ?? "Course catalog"}</h1><p>{current?.course.summary ?? account.email}</p>{selected && <button className="secondary" onClick={()=>setSelected(null)}>Back to catalog</button>}</div>

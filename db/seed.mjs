@@ -1,12 +1,21 @@
 import { hashPassword } from "../api/auth.mjs";
 import { one, pool, transaction } from "../api/db.mjs";
 
-const password = process.env.DEMO_PASSWORD;
-if (!password || password.length < 10) throw new Error("Set DEMO_PASSWORD to at least 10 characters.");
+const roles = ["learner","instructor","author","assessor","admin"];
+const passwords = process.env.ACCOUNT_PASSWORDS
+  ? JSON.parse(process.env.ACCOUNT_PASSWORDS)
+  : Object.fromEntries(roles.map(role => [role,process.env.DEMO_PASSWORD]));
+const minimumLength = process.env.PUBLIC_SIGNUP === "true" ? 16 : 10;
+if (roles.some(role => typeof passwords[role] !== "string" || passwords[role].length < minimumLength || passwords[role].length > 128)) {
+  throw new Error("Supply a valid password for each assigned account.");
+}
+if (process.env.PUBLIC_SIGNUP === "true" && new Set(roles.map(role=>passwords[role])).size!==roles.length) {
+  throw new Error("Public deployments require different passwords for assigned accounts.");
+}
 try {
   await transaction(async db => {
-    for (const role of ["learner","instructor","author","assessor","admin"]) {
-      await db.query("INSERT INTO accounts(email,password_hash,role) VALUES ($1,$2,$3) ON CONFLICT(email) DO NOTHING", [role + "@orion.test",hashPassword(password),role]);
+    for (const role of roles) {
+      await db.query("INSERT INTO accounts(email,password_hash,role) VALUES ($1,$2,$3) ON CONFLICT(email) DO NOTHING", [role + "@orion.test",hashPassword(passwords[role]),role]);
     }
     const owner = await one(db, "SELECT id FROM accounts WHERE email='instructor@orion.test'");
     const course = await one(db, "INSERT INTO courses(id,owner_id,title,summary,published) VALUES ('7d1fe205-15a2-4ecf-87ab-667ef3d990ac',$1,'Course Content Governance','Learn a workflow for reviewing course changes.',true) ON CONFLICT DO NOTHING RETURNING id", [owner.id]);

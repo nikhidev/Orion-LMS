@@ -45,7 +45,7 @@ app.get("/ready", route(async (_req,res) => {
   res.json({status:"ready"});
 }));
 const loginWindows = new Map();
-app.use(v + "/auth/login",(req,res,next) => {
+app.use([v + "/auth/login",v + "/auth/register"],(req,res,next) => {
   const now = Date.now();
   for (const [address,window] of loginWindows) {
     if (window.until <= now) loginWindows.delete(address);
